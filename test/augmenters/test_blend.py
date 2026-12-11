@@ -1491,6 +1491,35 @@ class TestBlendAlphaElementwise(unittest.TestCase):
     def test_keypoints_hooks_limit_propagation(self):
         self._test_cba_hooks_limit_propagation("augment_keypoints", self.kpsoi)
 
+    def test_keypoints_with_nan_coordinates(self):
+        kpsoi = ia.KeypointsOnImage([ia.Keypoint(x=5, y=5),
+                                     ia.Keypoint(x=np.nan, y=np.nan),
+                                     ia.Keypoint(x=np.nan, y=3)],
+                                    shape=(10, 10, 3))
+        aug = iaa.BlendAlphaElementwise(
+            1.0,
+            iaa.Affine(translate_px={"x": 1}))
+
+        kpsoi_aug = aug.augment_keypoints([kpsoi])[0]
+
+        coords = kpsoi_aug.to_xy_array()
+        assert np.allclose(coords[0], [6, 5])
+        assert np.all(np.isnan(coords[1]))
+        assert np.isnan(coords[2, 0])
+
+    def test_keypoints_with_nan_coordinates_simplex_noise(self):
+        image = np.zeros((32, 32, 3), dtype=np.uint8)
+        kpsoi = ia.KeypointsOnImage([ia.Keypoint(x=5, y=5),
+                                     ia.Keypoint(x=np.nan, y=np.nan)],
+                                    shape=image.shape)
+        aug = iaa.BlendAlphaSimplexNoise(iaa.Multiply(1.2), seed=1)
+
+        _, kpsoi_aug = aug(image=image, keypoints=kpsoi)
+
+        coords = kpsoi_aug.to_xy_array()
+        assert np.allclose(coords[0], [5, 5])
+        assert np.all(np.isnan(coords[1]))
+
     def test_polygons_factor_is_1(self):
         self._test_cba_factor_is_1("augment_polygons", self.psoi)
 
