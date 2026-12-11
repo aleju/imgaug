@@ -3297,6 +3297,38 @@ class TestShearX(unittest.TestCase):
         assert not np.isclose(x1, x4)
         assert not np.isclose(x2, x3)
 
+    def test_shear_angle_matches_tangent(self):
+        # A 45deg shear along the x-axis must move a point by exactly its
+        # y-distance to the center, i.e. tan(45deg) == 1.
+        kpsoi = ia.KeypointsOnImage([ia.Keypoint(x=50, y=30),
+                                     ia.Keypoint(x=50, y=70)],
+                                    shape=(100, 100, 3))
+        for angle in [-45, -30, 30, 45]:
+            with self.subTest(angle=angle):
+                aug = iaa.ShearX(angle)
+
+                kpsoi_aug = aug(keypoints=kpsoi)
+
+                coords = kpsoi_aug.to_xy_array()
+                dx = abs(coords[1, 0] - coords[0, 0])
+                dy = abs(coords[1, 1] - coords[0, 1])
+                expected = 40 * np.tan(np.deg2rad(abs(angle)))
+                assert np.isclose(dx, expected, atol=1e-2)
+                assert np.isclose(dy, 40, atol=1e-2)
+
+    def test_shear_angle_matches_tangent_for_images(self):
+        image = np.zeros((101, 101), dtype=np.uint8)
+        image[:, 50] = 255
+        for backend in ["cv2", "skimage"]:
+            with self.subTest(backend=backend):
+                aug = iaa.ShearX(45, order=0, backend=backend)
+
+                image_aug = aug(image=image)
+
+                yy, xx = np.nonzero(image_aug > 128)
+                slope = np.polyfit(yy, xx, 1)[0]
+                assert np.isclose(abs(slope), 1.0, atol=0.02)
+
 
 class TestShearY(unittest.TestCase):
     def setUp(self):
@@ -3342,6 +3374,23 @@ class TestShearY(unittest.TestCase):
         assert np.isclose(x3, 40.0)
         assert not np.isclose(y1, y2)
         assert not np.isclose(y3, y4)
+
+    def test_shear_angle_matches_tangent(self):
+        kpsoi = ia.KeypointsOnImage([ia.Keypoint(x=30, y=50),
+                                     ia.Keypoint(x=70, y=50)],
+                                    shape=(100, 100, 3))
+        for angle in [-45, -30, 30, 45]:
+            with self.subTest(angle=angle):
+                aug = iaa.ShearY(angle)
+
+                kpsoi_aug = aug(keypoints=kpsoi)
+
+                coords = kpsoi_aug.to_xy_array()
+                dx = abs(coords[1, 0] - coords[0, 0])
+                dy = abs(coords[1, 1] - coords[0, 1])
+                expected = 40 * np.tan(np.deg2rad(abs(angle)))
+                assert np.isclose(dy, expected, atol=1e-2)
+                assert np.isclose(dx, 40, atol=1e-2)
 
 
 # TODO migrate to unittest and split up tests or remove AffineCv2

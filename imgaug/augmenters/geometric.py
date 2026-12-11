@@ -672,8 +672,8 @@ class _AffineMatrixGenerator(object):
     def shear(self, x_rad, y_rad):
         if x_rad < 1e-4 or x_rad > 1e-4 or y_rad < 1e-4 or y_rad > 1e-4:
             matrix = np.array([
-                [1, np.tanh(-x_rad), 0],
-                [np.tanh(y_rad), 1, 0],
+                [1, np.tan(-x_rad), 0],
+                [np.tan(y_rad), 1, 0],
                 [0, 0, 1]
             ], dtype=np.float32)
             self._mul(matrix)
