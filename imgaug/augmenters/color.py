@@ -1380,20 +1380,33 @@ class MultiplyAndAddToBrightness(WithBrightnessChannels):
                  seed=None, name=None,
                  random_state="deprecated", deterministic="deprecated"):
         # pylint: disable=dangerous-default-value
+        if random_state != "deprecated":
+            seed = random_state
+            random_state = "deprecated"
+
+        if seed is None:
+            rss = [None] * 4
+        else:
+            rss = iarandom.RNG.create_if_not_rng_(seed).derive_rngs_(4)
+
         mul = (
             meta.Identity()
             if ia.is_single_number(mul) and np.isclose(mul, 1.0)
-            else arithmetic.Multiply(mul))
-        add = meta.Identity() if add == 0 else arithmetic.Add(add)
+            else arithmetic.Multiply(mul, seed=rss[0]))
+        add = (
+            meta.Identity()
+            if add == 0
+            else arithmetic.Add(add, seed=rss[1]))
 
         super(MultiplyAndAddToBrightness, self).__init__(
             children=meta.Sequential(
                 [mul, add],
-                random_order=random_order
+                random_order=random_order,
+                seed=rss[2]
             ),
             to_colorspace=to_colorspace,
             from_colorspace=from_colorspace,
-            seed=seed, name=name,
+            seed=rss[3], name=name,
             random_state=random_state, deterministic=deterministic)
 
     # Added in 0.4.0.
