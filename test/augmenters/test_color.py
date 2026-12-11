@@ -723,10 +723,46 @@ class TestAddToBrightness(unittest.TestCase):
         aug = iaa.AddToBrightness((0, 50), seed=1)
         runtest_pickleable_uint8_img(aug, iterations=10)
 
+    def test_seed_makes_results_reproducible(self):
+        image = iarandom.RNG(0).integers(0, 255, size=(20, 20, 3),
+                                         dtype=np.uint8)
+        images_aug = []
+        for global_seed in [1, 2]:
+            iarandom.seed(global_seed)
+            aug = iaa.AddToBrightness((-50, 50), seed=3)
+            images_aug.append(aug(images=[image] * 8))
+
+        assert np.array_equal(images_aug[0], images_aug[1])
+
 
 class TestMultiplyAndAddToBrightness(unittest.TestCase):
     def setUp(self):
         reseed()
+
+    def test_seed_makes_results_reproducible(self):
+        image = iarandom.RNG(0).integers(0, 255, size=(20, 20, 3),
+                                         dtype=np.uint8)
+        images_aug = []
+        for global_seed in [1, 2]:
+            iarandom.seed(global_seed)
+            aug = iaa.MultiplyAndAddToBrightness(mul=(0.5, 1.5),
+                                                 add=(-50, 50), seed=3)
+            images_aug.append(aug(images=[image] * 8))
+
+        assert np.array_equal(images_aug[0], images_aug[1])
+
+    def test_random_state_makes_results_reproducible(self):
+        image = iarandom.RNG(0).integers(0, 255, size=(20, 20, 3),
+                                         dtype=np.uint8)
+        images_aug = []
+        for global_seed in [1, 2]:
+            iarandom.seed(global_seed)
+            aug = iaa.MultiplyAndAddToBrightness(mul=(0.5, 1.5),
+                                                 add=(-50, 50),
+                                                 random_state=3)
+            images_aug.append(aug(images=[image] * 8))
+
+        assert np.array_equal(images_aug[0], images_aug[1])
 
     def test___init___defaults(self):
         aug = iaa.MultiplyAndAddToBrightness()
