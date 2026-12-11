@@ -948,6 +948,11 @@ class BlendAlphaMask(meta.Augmenter):
             coords_aug = []
             subgen = zip(coords, coords_fg, coords_bg)
             for coord, coord_fg, coord_bg in subgen:
+                if not np.all(np.isfinite(coord)):
+                    # Coordinates such as NaN cannot be mapped to a mask
+                    # location and are kept unchanged.
+                    coords_aug.append(coord)
+                    continue
                 x_int = int(np.round(coord[0]))
                 y_int = int(np.round(coord[1]))
                 if 0 <= y_int < h_img and 0 <= x_int < w_img:
