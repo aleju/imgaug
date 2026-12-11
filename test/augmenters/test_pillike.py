@@ -782,7 +782,7 @@ class Test_warp_affine(unittest.TestCase):
         def _matrix_gen(shear):
             s = (-1) * np.deg2rad(shear)
             return np.float32([
-                [1, np.tanh(s), 0],
+                [1, np.tan(s), 0],
                 [0, 1, 0],
                 [0, 0, 1]
             ])
@@ -798,7 +798,7 @@ class Test_warp_affine(unittest.TestCase):
             s = (-1) * np.deg2rad(shear)
             return np.float32([
                 [1, 0, 0],
-                [np.tanh(s), 1, 0],
+                [np.tan(s), 1, 0],
                 [0, 0, 1]
             ])
 
